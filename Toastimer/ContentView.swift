@@ -1,21 +1,11 @@
-//
-//  ContentView.swift
-//  Toastimer
-//
-//  Created by Hector on 2026/2/19.
-//
-
 import SwiftUI
 
 struct ContentView: View {
     var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
+        NavigationStack {
+            ModeSelectionView()
         }
-        .padding()
+        .preferredColorScheme(.dark)
     }
 }
 
