@@ -115,5 +115,4 @@ enum TimerDestination: Hashable {
     NavigationStack {
         ModeSelectionView()
     }
-    .preferredColorScheme(.dark)
 }

@@ -142,5 +142,4 @@ private struct RecordRow: View {
         RecordListView()
             .environment(RecordStore())
     }
-    .preferredColorScheme(.dark)
 }

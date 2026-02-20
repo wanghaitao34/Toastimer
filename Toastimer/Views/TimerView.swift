@@ -10,7 +10,7 @@ struct TimerView: View {
 
     private var backgroundColor: Color {
         switch viewModel.phaseColor {
-        case .dark: .black
+        case .dark: Color(.systemBackground)
         case .green: .green
         case .yellow: .yellow
         case .red: .red
@@ -18,7 +18,15 @@ struct TimerView: View {
     }
 
     private var textColor: Color {
-        viewModel.phaseColor == .yellow ? .black : .white
+        switch viewModel.phaseColor {
+        case .dark: .primary
+        case .yellow: .black
+        case .green, .red: .white
+        }
+    }
+
+    private var isColoredPhase: Bool {
+        viewModel.phaseColor != .dark
     }
 
     var body: some View {
@@ -124,17 +132,28 @@ struct TimerView: View {
             } label: {
                 Image(systemName: viewModel.isRunning ? "pause.fill" : "play.fill")
                     .font(.largeTitle.weight(.bold))
-                    .foregroundStyle(viewModel.isRunning ? Color.primary : Color.white)
+                    .foregroundStyle(
+                        viewModel.isRunning
+                            ? textColor
+                            : (isColoredPhase ? Color.white : .primary)
+                    )
                     .frame(width: 80, height: 80)
                     .background(
                         viewModel.isRunning
                             ? AnyShapeStyle(.ultraThinMaterial)
-                            : AnyShapeStyle(Color.white.opacity(0.25))
+                            : (isColoredPhase
+                                ? AnyShapeStyle(Color.white.opacity(0.25))
+                                : AnyShapeStyle(Color.primary.opacity(0.12)))
                     )
                     .clipShape(Circle())
                     .overlay(
                         Circle()
-                            .stroke(.white.opacity(0.3), lineWidth: 2)
+                            .stroke(
+                                isColoredPhase
+                                    ? Color.white.opacity(0.3)
+                                    : Color.primary.opacity(0.2),
+                                lineWidth: 2
+                            )
                     )
             }
 
@@ -161,10 +180,10 @@ struct TimerView: View {
                 .foregroundStyle(.green)
             Text(savedSpeakerLabel)
                 .font(.headline)
-                .foregroundStyle(.white)
+                .foregroundStyle(.primary)
             Text(savedDuration)
                 .font(.title3.weight(.semibold).monospacedDigit())
-                .foregroundStyle(.white.opacity(0.7))
+                .foregroundStyle(.secondary)
         }
         .padding(24)
         .background(.regularMaterial)
@@ -231,5 +250,4 @@ private struct ThresholdBadge: View {
         TimerView(viewModel: TimerViewModel(mode: .tableTopics))
             .environment(RecordStore())
     }
-    .preferredColorScheme(.dark)
 }

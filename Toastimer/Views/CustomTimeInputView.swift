@@ -172,5 +172,4 @@ private struct TimeField: View {
     CustomTimeInputView { thresholds in
         print(thresholds)
     }
-    .preferredColorScheme(.dark)
 }

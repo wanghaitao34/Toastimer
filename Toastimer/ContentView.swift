@@ -5,7 +5,6 @@ struct ContentView: View {
         NavigationStack {
             ModeSelectionView()
         }
-        .preferredColorScheme(.dark)
     }
 }
 
