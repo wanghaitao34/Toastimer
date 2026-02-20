@@ -3,6 +3,10 @@ import SwiftUI
 struct TimerView: View {
     @State var viewModel: TimerViewModel
     @Environment(\.dismiss) private var dismiss
+    @Environment(RecordStore.self) private var recordStore
+    @State private var showSavedConfirmation = false
+    @State private var savedSpeakerLabel = ""
+    @State private var savedDuration = ""
 
     private var backgroundColor: Color {
         switch viewModel.phaseColor {
@@ -31,11 +35,16 @@ struct TimerView: View {
                 controlSection
             }
             .padding()
+
+            if showSavedConfirmation {
+                savedOverlay
+                    .allowsHitTesting(false)
+            }
         }
-        .navigationBarBackButtonHidden(viewModel.isRunning)
+        .navigationBarBackButtonHidden(true)
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
-                if !viewModel.isRunning {
+                if !viewModel.isRunning && !showSavedConfirmation {
                     Button {
                         viewModel.reset()
                         dismiss()
@@ -96,14 +105,14 @@ struct TimerView: View {
     }
 
     private var controlSection: some View {
-        HStack(spacing: 40) {
+        HStack(spacing: 24) {
             Button {
                 viewModel.reset()
             } label: {
                 Image(systemName: "arrow.counterclockwise")
                     .font(.title2.weight(.semibold))
                     .foregroundStyle(textColor)
-                    .frame(width: 60, height: 60)
+                    .frame(width: 56, height: 56)
                     .background(.ultraThinMaterial)
                     .clipShape(Circle())
             }
@@ -116,7 +125,7 @@ struct TimerView: View {
                 Image(systemName: viewModel.isRunning ? "pause.fill" : "play.fill")
                     .font(.largeTitle.weight(.bold))
                     .foregroundStyle(viewModel.isRunning ? Color.primary : Color.white)
-                    .frame(width: 88, height: 88)
+                    .frame(width: 80, height: 80)
                     .background(
                         viewModel.isRunning
                             ? AnyShapeStyle(.ultraThinMaterial)
@@ -128,8 +137,70 @@ struct TimerView: View {
                             .stroke(.white.opacity(0.3), lineWidth: 2)
                     )
             }
+
+            Button {
+                recordSpeaker()
+            } label: {
+                Image(systemName: "checkmark")
+                    .font(.title2.weight(.semibold))
+                    .foregroundStyle(textColor)
+                    .frame(width: 56, height: 56)
+                    .background(.ultraThinMaterial)
+                    .clipShape(Circle())
+            }
+            .opacity(viewModel.elapsedTime > 0 ? 1 : 0.3)
+            .disabled(viewModel.elapsedTime == 0)
         }
         .padding(.bottom, 30)
+    }
+
+    private var savedOverlay: some View {
+        VStack(spacing: 8) {
+            Image(systemName: "checkmark.circle.fill")
+                .font(.system(size: 48))
+                .foregroundStyle(.green)
+            Text(savedSpeakerLabel)
+                .font(.headline)
+                .foregroundStyle(.white)
+            Text(savedDuration)
+                .font(.title3.weight(.semibold).monospacedDigit())
+                .foregroundStyle(.white.opacity(0.7))
+        }
+        .padding(24)
+        .background(.regularMaterial)
+        .clipShape(RoundedRectangle(cornerRadius: 16))
+        .transition(.scale.combined(with: .opacity))
+    }
+
+    private func recordSpeaker() {
+        guard viewModel.elapsedTime > 0, !showSavedConfirmation else { return }
+        if viewModel.isRunning { viewModel.pause() }
+
+        let now = Date()
+        let number = recordStore.nextSpeakerNumber(for: viewModel.mode, on: now)
+        let label = "\(viewModel.mode.rawValue) \(number)"
+        let isOvertime = viewModel.elapsedTime > viewModel.thresholds.red
+
+        let record = SpeechRecord(
+            mode: viewModel.mode,
+            speakerLabel: label,
+            duration: viewModel.elapsedTime,
+            isOvertime: isOvertime,
+            date: now
+        )
+
+        recordStore.addRecord(record)
+        SoundManager.mediumImpact()
+
+        savedSpeakerLabel = label
+        savedDuration = record.formattedDuration
+        withAnimation(.spring(duration: 0.3)) { showSavedConfirmation = true }
+
+        viewModel.reset()
+
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+            withAnimation(.easeOut(duration: 0.3)) { showSavedConfirmation = false }
+        }
     }
 }
 
@@ -158,6 +229,7 @@ private struct ThresholdBadge: View {
 #Preview {
     NavigationStack {
         TimerView(viewModel: TimerViewModel(mode: .tableTopics))
+            .environment(RecordStore())
     }
     .preferredColorScheme(.dark)
 }

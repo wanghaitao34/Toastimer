@@ -52,6 +52,16 @@ struct ModeSelectionView: View {
                 TimerView(viewModel: TimerViewModel(mode: .custom, thresholds: thresholds))
             }
         }
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                NavigationLink {
+                    RecordListView()
+                } label: {
+                    Image(systemName: "clock.arrow.circlepath")
+                        .font(.body.weight(.medium))
+                }
+            }
+        }
     }
 }
 

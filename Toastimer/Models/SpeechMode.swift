@@ -1,6 +1,6 @@
 import Foundation
 
-enum SpeechMode: String, CaseIterable, Identifiable {
+enum SpeechMode: String, CaseIterable, Identifiable, Codable {
     case tableTopics = "即兴演讲"
     case speech = "备稿演讲"
     case evaluation = "评估"
@@ -40,7 +40,7 @@ enum SpeechMode: String, CaseIterable, Identifiable {
     }
 }
 
-struct TimerThresholds: Equatable, Hashable {
+struct TimerThresholds: Equatable, Hashable, Codable {
     var green: TimeInterval
     var yellow: TimeInterval
     var red: TimeInterval
